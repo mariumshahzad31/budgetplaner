@@ -1,0 +1,109 @@
+.budget-card {
+  background: #FFFFFF;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  border-top: 4px solid;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.budget-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.budget-card-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+  position: relative;
+}
+
+.budget-icon {
+  font-size: 2rem;
+  margin-right: 12px;
+}
+
+.budget-title {
+  font-size: 1rem;
+  color: #212121;
+  font-weight: 500;
+  flex: 1;
+}
+
+.edit-button {
+  background: none;
+  border: none;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 5px 10px;
+  opacity: 0.6;
+  transition: opacity 0.3s ease;
+  border-radius: 4px;
+}
+
+.edit-button:hover {
+  opacity: 1;
+  background: rgba(76, 175, 80, 0.1);
+}
+
+.budget-value {
+  font-size: 2rem;
+  font-weight: 700;
+  font-family: 'Poppins', sans-serif;
+}
+
+.budget-edit {
+  margin-top: 10px;
+}
+
+.budget-input {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #4CAF50;
+  border-radius: 8px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-family: 'Poppins', sans-serif;
+  margin-bottom: 10px;
+}
+
+.budget-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+}
+
+.budget-edit-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.save-button,
+.cancel-button {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 500;
+  font-family: 'Poppins', sans-serif;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.save-button {
+  background: #4CAF50;
+  color: #FFFFFF;
+}
+
+.save-button:hover {
+  background: #45a049;
+}
+
+.cancel-button {
+  background: #E0E0E0;
+  color: #212121;
+}
+
+.cancel-button:hover {
+  background: #BDBDBD;
+}

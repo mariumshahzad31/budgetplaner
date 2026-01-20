@@ -1,0 +1,39 @@
+.navbar {
+  background: linear-gradient(90deg, #4CAF50, #2196F3);
+  padding: 0.5rem 1rem;
+  color: #fff;
+}
+.navbar-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.navbar-brand {
+  color: #fff;
+  text-decoration: none;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.navbar-menu {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+.navbar-item {
+  color: rgba(255,255,255,0.95);
+  text-decoration: none;
+}
+.navbar-item.active {
+  font-weight: 600;
+}
+.logout-button {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #fff;
+  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+}
+.main-content {
+  padding: 1rem;
+}

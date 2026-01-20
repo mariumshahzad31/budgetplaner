@@ -1,0 +1,46 @@
+.transactions {
+  padding: 1rem;
+}
+.transactions-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.add-button {
+  background: #4CAF50;
+  color: #fff;
+  border: none;
+  padding: 0.5rem 0.8rem;
+  border-radius: 6px;
+}
+.filters {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.transaction-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.transaction-table th, .transaction-table td {
+  border-bottom: 1px solid #F5F5F5;
+  padding: 0.6rem;
+}
+.modal-overlay {
+  position: fixed;
+  left: 0; right: 0; top: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.4);
+}
+.modal-card {
+  background: #fff;
+  padding: 1rem;
+  border-radius: 8px;
+  width: 480px;
+  max-width: 95%;
+}
+.form-row { margin-bottom: 0.6rem; }
+.modal-actions { display:flex; gap:0.5rem; justify-content:flex-end; }
