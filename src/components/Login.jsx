@@ -9,7 +9,7 @@ const Login = ({ onLoginSuccess }) => {
   const [error, setError] = useState(null);
   const [isSignUp, setIsSignUp] = useState(false);
 
-  // Username ko virtual email mein badalne ke liye
+  // Convert username to a virtual email format for Supabase Auth
   const getVirtualEmail = (name) => `${name.trim().toLowerCase()}@wedding.local`;
 
   const handleSubmit = async (e) => {
@@ -21,7 +21,7 @@ const Login = ({ onLoginSuccess }) => {
 
     try {
       if (isSignUp) {
-        // --- Sign Up ---
+        // --- User Registration ---
         const { data, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
@@ -29,25 +29,25 @@ const Login = ({ onLoginSuccess }) => {
 
         if (signUpError) {
           if (signUpError.message.includes('already registered')) {
-            throw new Error('Yeh username pehle se majood hai.');
+            throw new Error('This username is already taken.');
           }
           throw signUpError;
         }
 
-        // Agar signup kamyab ho jaye aur direct session mil jaye
+        // If signup is successful and session is provided immediately
         if (data?.session) {
           onLoginSuccess();
         } else {
-          // Agar session nahi mila to foran login try karein
+          // Attempt immediate login if session was not automatically established
           const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
           if (signInError) throw signInError;
           onLoginSuccess();
         }
       } else {
-        // --- Sign In ---
+        // --- User Authentication ---
         const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
         if (signInError) {
-          throw new Error('Ghalat Username ya Password.');
+          throw new Error('Invalid Username or Password.');
         }
         onLoginSuccess();
       }
@@ -59,14 +59,16 @@ const Login = ({ onLoginSuccess }) => {
   };
 
   if (!isSupabaseConfigured()) {
-    return <div className="error">Supabase Config Missing!</div>;
+    return <div className="error">Configuration Error: Supabase connection missing!</div>;
   }
 
   return (
     <div className="login-container">
       <div className="login-card">
         <h1 className="login-title">Wedding Budget Planner</h1>
-        <p className="login-subtitle">{isSignUp ? 'Naya Account Banayein' : 'Khush Amdeed'}</p>
+        <p className="login-subtitle">
+          {isSignUp ? 'Create a New Account' : 'Welcome Back'}
+        </p>
 
         <form onSubmit={handleSubmit} className="login-form">
           <div className="form-group">
@@ -75,7 +77,7 @@ const Login = ({ onLoginSuccess }) => {
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="Username likhein"
+              placeholder="Enter your username"
               required
             />
           </div>
@@ -86,16 +88,20 @@ const Login = ({ onLoginSuccess }) => {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password likhein"
+              placeholder="Enter your password"
               required
               minLength={6}
             />
           </div>
 
-          {error && <div className="error-message" style={{color: 'red', marginBottom: '10px'}}>{error}</div>}
+          {error && (
+            <div className="error-message" style={{ color: '#d9534f', marginBottom: '10px' }}>
+              {error}
+            </div>
+          )}
 
           <button type="submit" className="login-button" disabled={loading}>
-            {loading ? 'Sabr karein...' : (isSignUp ? 'Register & Start' : 'Sign In')}
+            {loading ? 'Please wait...' : (isSignUp ? 'Register & Start' : 'Sign In')}
           </button>
         </form>
 
@@ -103,7 +109,9 @@ const Login = ({ onLoginSuccess }) => {
           className="toggle-button" 
           onClick={() => { setIsSignUp(!isSignUp); setError(null); }}
         >
-          {isSignUp ? 'Pehle se account hai? Sign In' : 'Account nahi hai? Sign Up'}
+          {isSignUp 
+            ? 'Already have an account? Sign In' 
+            : "Don't have an account? Sign Up"}
         </button>
       </div>
     </div>
