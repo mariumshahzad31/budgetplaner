@@ -3,133 +3,108 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import '../styles/Login.css';
 
 const Login = ({ onLoginSuccess }) => {
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [isSignUp, setIsSignUp] = useState(false);
 
-  if (!isSupabaseConfigured()) {
-    return (
-      <div style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: '#F5F5F5',
-        color: '#212121',
-        flexDirection: 'column'
-      }}>
-        <h2>Configuration Error</h2>
-        <p>Supabase is not configured. Please check your environment variables.</p>
-      </div>
-    );
-  }
+  // Username ko virtual email mein badalne ke liye
+  const getVirtualEmail = (name) => `${name.trim().toLowerCase()}@wedding.local`;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
 
+    const email = getVirtualEmail(username);
+
     try {
       if (isSignUp) {
+        // --- Sign Up ---
         const { data, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
         });
 
-        if (signUpError) throw signUpError;
+        if (signUpError) {
+          if (signUpError.message.includes('already registered')) {
+            throw new Error('Yeh username pehle se majood hai.');
+          }
+          throw signUpError;
+        }
 
-        if (data.user) {
-          // Sign up successful, now sign in
-          const { error: signInError } = await supabase.auth.signInWithPassword({
-            email,
-            password,
-          });
-
+        // Agar signup kamyab ho jaye aur direct session mil jaye
+        if (data?.session) {
+          onLoginSuccess();
+        } else {
+          // Agar session nahi mila to foran login try karein
+          const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
           if (signInError) throw signInError;
           onLoginSuccess();
         }
       } else {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-
-        if (signInError) throw signInError;
+        // --- Sign In ---
+        const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+        if (signInError) {
+          throw new Error('Ghalat Username ya Password.');
+        }
         onLoginSuccess();
       }
     } catch (err) {
-      setError(err.message || 'An error occurred. Please try again.');
+      setError(err.message);
     } finally {
       setLoading(false);
     }
   };
 
+  if (!isSupabaseConfigured()) {
+    return <div className="error">Supabase Config Missing!</div>;
+  }
+
   return (
     <div className="login-container">
       <div className="login-card">
-        <div className="login-header">
-          <h1 className="login-title">Wedding Budget Planner</h1>
-          <p className="login-subtitle">Make your dream wedding a reality</p>
-        </div>
+        <h1 className="login-title">Wedding Budget Planner</h1>
+        <p className="login-subtitle">{isSignUp ? 'Naya Account Banayein' : 'Khush Amdeed'}</p>
 
         <form onSubmit={handleSubmit} className="login-form">
           <div className="form-group">
-            <label htmlFor="email">Email Address</label>
+            <label>Username</label>
             <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="Username likhein"
               required
-              disabled={loading}
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="password">Password</label>
+            <label>Password</label>
             <input
-              id="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
+              placeholder="Password likhein"
               required
-              disabled={loading}
               minLength={6}
             />
           </div>
 
-          {error && (
-            <div className="error-message">{error}</div>
-          )}
+          {error && <div className="error-message" style={{color: 'red', marginBottom: '10px'}}>{error}</div>}
 
-          <button
-            type="submit"
-            className="login-button"
-            disabled={loading}
-          >
-            {loading ? 'Please wait...' : (isSignUp ? 'Sign Up' : 'Sign In')}
+          <button type="submit" className="login-button" disabled={loading}>
+            {loading ? 'Sabr karein...' : (isSignUp ? 'Register & Start' : 'Sign In')}
           </button>
         </form>
 
-        <div className="login-footer">
-          <button
-            type="button"
-            onClick={() => {
-              setIsSignUp(!isSignUp);
-              setError(null);
-            }}
-            className="toggle-button"
-            disabled={loading}
-          >
-            {isSignUp
-              ? 'Already have an account? Sign In'
-              : "Don't have an account? Sign Up"}
-          </button>
-        </div>
+        <button 
+          className="toggle-button" 
+          onClick={() => { setIsSignUp(!isSignUp); setError(null); }}
+        >
+          {isSignUp ? 'Pehle se account hai? Sign In' : 'Account nahi hai? Sign Up'}
+        </button>
       </div>
     </div>
   );
